@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kolam Studio — generate, learn and share sikku kolams</title>
+<meta name="description" content="Generate endless-knot kolams on a dot grid with one continuous stroke. Learn the pulli and sikku technique, download your kolam, and explore the math behind the loop.">
+<style>
+  :root{
+    --bg:#171310; --panel:#221c17; --card:#2a221c; --line:#3d3128;
+    --text:#f2e9dc; --muted:#b8a893; --accent:#e8b04b; --accent2:#e2603f;
+    --serif:Georgia,'Times New Roman',serif; --sans:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{padding:34px 0 10px}
+  .eyebrow{color:var(--accent);font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:600}
+  h1{font-family:var(--serif);font-size:clamp(30px,5vw,46px);font-weight:600;line-height:1.15;margin:8px 0 10px}
+  h1 em{color:var(--accent);font-style:normal}
+  .lede{color:var(--muted);max-width:640px;font-size:16px}
+  .studio{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:26px}
+  @media(max-width:820px){.studio{grid-template-columns:1fr}}
+  .canvas-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+  #stage{width:100%;display:block;border-radius:8px;background:#0e0b09}
+  .badge{position:absolute;top:22px;left:22px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);color:var(--text);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:99px;pointer-events:none}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+  .ctl label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{flex:1;min-width:44px;background:var(--card);border:1px solid var(--line);color:var(--text);padding:8px 6px;border-radius:8px;font-size:13px;cursor:pointer;transition:.15s}
+  .seg button:hover{border-color:var(--accent)}
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#241a08;font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .seedrow{display:flex;gap:8px}
+  .seedrow input{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);padding:9px 10px;border-radius:8px;font-size:14px;min-width:0}
+  .btn{background:var(--accent);color:#241a08;font-weight:700;border:none;padding:11px 16px;border-radius:9px;font-size:14px;cursor:pointer;width:100%}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btnrow{display:flex;gap:8px}
+  .toggle{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer;user-select:none}
+  .toggle .dot{width:34px;height:20px;border-radius:99px;background:#4a3c30;position:relative;transition:.2s}
+  .toggle .dot::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+  .toggle.on .dot{background:var(--accent)}
+  .toggle.on .dot::after{left:17px}
+  .gallery h2{font-family:var(--serif);font-size:20px;margin:34px 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .thumb{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;transition:.15s}
+  .thumb:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .thumb canvas{width:100%;display:block}
+  .thumb span{display:block;font-size:11px;color:var(--muted);padding:8px 10px;border-top:1px solid var(--line)}
+  .learn{margin:46px 0 60px}
+  .learn h2{font-family:var(--serif);font-size:24px;margin-bottom:14px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .fact{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:14px 16px;font-size:14px;color:var(--muted)}
+  .fact b{color:var(--text);display:block;margin-bottom:4px;font-size:14px}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px}
+  a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Art × Mathematics · Tamil floor art</div>
+    <h1>Kolam Studio: draw the <em>endless knot</em></h1>
+    <p class="lede">Every kolam here is one continuous, never-lifting line woven around a grid of dots — generated by a graph algorithm, drawn like it would be with rice flour on a doorstep. Regenerate, restyle, download, and learn the technique behind the loop.</p>
+  </header>
+
+  <section class="studio">
+    <div class="canvas-card">
+      <div class="badge" id="meta">sikku kolam · single stroke</div>
+      <canvas id="stage" width="900" height="900"></canvas>
+    </div>
+    <aside class="panel">
+      <div class="ctl"><label>Dots (pulli)</label>
+        <div class="seg" id="sizeSeg"></div></div>
+      <div class="ctl"><label>Weave complexity</label>
+        <input type="range" id="passes" min="0" max="60" value="24"></div>
+      <div class="ctl"><label>Palette</label>
+        <div class="seg" id="themeSeg"></div></div>
+      <div class="ctl"><label>Seed</label>
+        <div class="seedrow"><input id="seed" value="margazhi-dawn"><button class="btn ghost" id="shuffle" style="width:auto">↻</button></div></div>
+      <div class="toggle" id="animToggle"><span>Draw-on animation</span><span class="dot"></span></div>
+      <div class="btnrow">
+        <button class="btn" id="regen">Weave a new kolam</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" id="dlPng">PNG</button>
+        <button class="btn ghost" id="dlSvg">SVG</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="gallery">
+    <h2>From today's courtyard</h2>
+    <div class="grid" id="gallery"></div>
+  </section>
+
+  <section class="learn">
+    <h2>How a sikku kolam works</h2>
+    <div class="cols">
+      <div class="fact"><b>Pulli — the dot grid</b>Plain dots are placed first, usually in odd counts. They are the skeleton; the line never touches them.</div>
+      <div class="fact"><b>Sikku / kambi — the endless knot</b>The line weaves around every dot in curved hooks. Traditional families pride themselves on one unbroken stroke that returns to its start: the brahma mudi, the closing knot.</div>
+      <div class="fact"><b>The math under the floor art</b>This generator models the loop as a Hamiltonian cycle on the lattice of gaps between the dots, then rounds every turn into a hook. One cycle = one unbroken line through every gap.</div>
+      <div class="fact"><b>A studied tradition</b>Kolams have been analysed as recursive picture languages and array grammars since the 1970s, notably by Gift Siromoney's group in Madras — one of the earliest meeting points of Indian folk art and formal computer science.</div>
+    </div>
+  </section>
+
+  <footer>Built as a hack-day project for InnovArt 2027: art and technology. Everything runs in your browser; nothing is uploaded. <a href="https://github.com/alonefounder/kolam-studio">Source on GitHub</a>.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+const stage=document.getElementById('stage'), ctx=stage.getContext('2d');
+const THEMES={
+  maavu:{bg:['#7c2f1c','#5e2214'],line:'#f7efe2',dot:'#f7efe2',glow:0,width:1.0,detail:'rice flour on wet earth'},
+  festival:{bg:['#201a2e','#120e1c'],line:'rainbow',dot:'#ffe9b8',glow:14,width:1.05,detail:'festival lamps'},
+  neon:{bg:['#05060e','#05060e'],line:'rainbow',dot:'#8ff7ff',glow:22,width:1.15,detail:'wire light'},
+  ink:{bg:['#f4ecdd','#eee2cd'],line:'#221a12',dot:'#221a12',glow:0,width:0.95,detail:'ink on handmade paper'}
+};
+let dots=7, passes=24, theme='maavu', seedStr='margazhi-dawn', animate=true;
+let geo=null, raf=null, t0=0;
+
+function hashSeed(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// Hamiltonian cycle on an L x L lattice (L even): serpentine columns 1..L-1, then column 0 upward, closed.
+function baseCycle(L){
+  const cyc=[];
+  for(let r=0;r<L;r++){
+    if(r%2===0){for(let c=1;c<L;c++)cyc.push([r,c]);}
+    else{for(let c=L-1;c>=1;c--)cyc.push([r,c]);}
+  }
+  for(let r=L-1;r>=0;r--)cyc.push([r,0]);
+  return cyc;
+}
+const K=p=>p[0]*64+p[1];
+const EK=(a,b)=>a<b?a*4096+b:b*4096+a;
+const adj=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1;
+
+function rewire(cyc,rand,n){
+  const N=cyc.length, idx=new Map();
+  cyc.forEach((p,i)=>idx.set(K(p),i));
+  const edges=new Set();
+  for(let i=0;i<N;i++)edges.add(EK(K(cyc[i]),K(cyc[(i+1)%N])));
+  let done=0,tries=0;
+  while(done<n&&tries<n*30){
+    tries++;
+    const i=Math.floor(rand()*N), j=Math.floor(rand()*N);
+    if(i===j)continue;
+    const gap=(i-j+N)%N; if(gap<2||gap>N-2)continue;
+    const A=cyc[i],B=cyc[(i+1)%N],C=cyc[j],D=cyc[(j+1)%N];
+    let flip=null;
+    if(adj(A,C)&&adj(B,D))flip=false;
+    else if(adj(A,D)&&adj(B,C))flip=true;
+    if(flip===null)continue;
+    const e1=flip?EK(K(A),K(D)):EK(K(A),K(C));
+    const e2=flip?EK(K(B),K(C)):EK(K(B),K(D));
+    if(edges.has(e1)||edges.has(e2))continue;
+    // splice: reverse segment between i+1..j (forward) or j+1..i (flipped)
+    let lo,hi;
+    if(!flip){lo=(i+1)%N;hi=j;}else{lo=(j+1)%N;hi=i;}
+    const seg=[];let k=lo;
+    while(true){seg.push(cyc[k]);if(k===hi)break;k=(k+1)%N;}
+    seg.reverse();
+    k=lo;let s=0;
+    while(true){cyc[k]=seg[s++];if(k===hi)break;k=(k+1)%N;}
+    edges.delete(EK(K(A),K(B)));edges.delete(EK(K(C),K(D)));
+    edges.add(e1);edges.add(e2);
+    for(let q=lo;;q=(q+1)%N){idx.set(K(cyc[q]),q);if(q===hi)break;}
+    done++;
+  }
+  return cyc;
+}
+
+function buildGeometry(){
+  const rand=rng32(hashSeed(seedStr));
+  const L=dots+1;
+  let cyc=baseCycle(L);
+  cyc=rewire(cyc,rand,passes);
+  // pixel mapping: dots at gap*(c,r); lattice points at gap*(c+0.5, r+0.5) shifted -0.5 gap
+  const size=stage.width, gap=size/(L+1);
+  const px=p=>({x:gap*(p[1]+0.5)+gap*0.0, y:gap*(p[0]+0.5)});
+  const pts=cyc.map(px);
+  // smooth polyline: rounded corners
+  const N=pts.length, out=[];
+  const turnR=gap*0.42;
+  for(let i=0;i<N;i++){
+    const p=pts[i], q=pts[(i+1)%N], nx=pts[(i+2)%N];
+    const v1={x:q.x-p.x,y:q.y-p.y}, v2={x:nx.x-q.x,y:nx.y-q.y};
+    const l1=Math.hypot(v1.x,v1.y), l2=Math.hypot(v2.x,v2.y);
+    const isTurn=Math.abs(v1.x-v2.x)>1e-6||Math.abs(v1.y-v2.y)>1e-6;
+    const d=Math.min(turnR,l1*0.5,l2*0.5);
+    const a={x:q.x-v1.x/l1*d,y:q.y-v1.y/l1*d};
+    const b={x:q.x+v2.x/l2*d,y:q.y+v2.y/l2*d};
+    out.push({a,b,c:q,turn:isTurn});
+  }
+  // ordered sampling for animation
+  const path=[];
+  for(let i=0;i<N;i++){
+    const s=out[(i-1+N)%N];
+    const start=s.b, ctrl=out[i].c? null:null;
+    const cur=out[i];
+    path.push({x:start.x,y:start.y});
+    // quadratic from start to cur.b with control cur.c
+    const st={x:start.x,y:start.y}, en=cur.b, c=cur.c;
+    const steps=8;
+    for(let t=1;t<=steps;t++){
+      const u=t/steps;
+      const x=(1-u)*(1-u)*st.x+2*(1-u)*u*c.x+u*u*en.x;
+      const y=(1-u)*(1-u)*st.y+2*(1-u)*u*c.y+u*u*en.y;
+      path.push({x,y});
+    }
+  }
+  // dots
+  const dotPts=[];
+  for(let r=0;r<dots;r++)for(let c=0;c<dots;c++)dotPts.push({x:gap*(c+1),y:gap*(r+1)});
+  let total=0;
+  for(let i=1;i<path.length;i++)total+=Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y);
+  geo={path,dotPts,gap,total,L};
+}
+
+function strokePath(ctx2,upto,opts){
+  const {path,dotPts,gap,L}=geo;
+  const th=THEMES[theme];
+  // bg
+  const g=ctx2.createLinearGradient(0,0,stage.width,stage.height);
+  g.addColorStop(0,th.bg[0]);g.addColorStop(1,th.bg[1]);
+  ctx2.fillStyle=g;ctx2.fillRect(0,0,stage.width,stage.height);
+  // faint lattice hint
+  ctx2.strokeStyle='rgba(255,255,255,0.05)';ctx2.lineWidth=1;
+  ctx2.beginPath();
+  for(let i=1;i<L;i++){const v=gap*i;ctx2.moveTo(v,gap*0.5);ctx2.lineTo(v,stage.height-gap*0.5);ctx2.moveTo(gap*0.5,v);ctx2.lineTo(stage.width-gap*0.5,v);}
+  ctx2.stroke();
+  // dots
+  ctx2.fillStyle=th.dot;
+  for(const d of dotPts){ctx2.beginPath();ctx2.arc(d.x,d.y,gap*0.075,0,7);ctx2.fill();}
+  // the loop
+  const W=gap*0.13*th.width;
+  let colorFn;
+  if(th.line==='rainbow'){
+    colorFn=(f)=>`hsl(${(f*300+18)%360} 85% 62%)`;
+  }else colorFn=()=>th.line;
+  if(th.glow){ctx2.shadowBlur=th.glow;ctx2.shadowColor=colorFn(0.5);}
+  const steps=upto==null?path.length:upto;
+  ctx2.lineCap='round';ctx2.lineJoin='round';
+  // draw as segments so rainbow hue flows along the loop
+  for(let i=1;i<steps;i++){
+    const f=i/path.length;
+    ctx2.strokeStyle=colorFn(f);ctx2.lineWidth=W;
+    ctx2.beginPath();ctx2.moveTo(path[i-1].x,path[i-1].y);ctx2.lineTo(path[i].x,path[i].y);ctx2.stroke();
+  }
+  if(upto!=null&&upto<path.length){ // leading dot
+    const p=path[steps-1];
+    ctx2.fillStyle=colorFn(steps/path.length);
+    ctx2.beginPath();ctx2.arc(p.x,p.y,W*0.75,0,7);ctx2.fill();
+  }
+  ctx2.shadowBlur=0;
+  // kanni diamonds on dots for texture
+  ctx2.strokeStyle='rgba(255,255,255,0.10)';ctx2.lineWidth=1;
+  for(const d of dotPts){
+    const s=gap*0.16;
+    ctx2.beginPath();
+    ctx2.moveTo(d.x,d.y-s);ctx2.lineTo(d.x+s,d.y);ctx2.lineTo(d.x,d.y+s);ctx2.lineTo(d.x-s,d.y);ctx2.closePath();ctx2.stroke();
+  }
+  document.getElementById('meta').textContent='sikku kolam · single stroke · '+th.detail;
+}
+
+function render(){strokePath(ctx,null)}
+
+function play(){
+  cancelAnimationFrame(raf);
+  if(!animate){render();return}
+  t0=performance.now();
+  const dur=4200;
+  (function frame(now){
+    const u=Math.min(1,(now-t0)/dur);
+    const ease=1-Math.pow(1-u,2.2);
+    strokePath(ctx,Math.max(2,Math.floor(ease*geo.path.length)));
+    if(u<1)raf=requestAnimationFrame(frame); else render();
+  })(t0);
+}
+
+function fresh(){
+  buildGeometry();play();
+}
+
+// UI
+const sizeSeg=document.getElementById('sizeSeg');
+[3,5,7,9].forEach(v=>{
+  const b=document.createElement('button');b.textContent=v;
+  if(v===dots)b.classList.add('on');
+  b.onclick=()=>{dots=v;[...sizeSeg.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');fresh()};
+  sizeSeg.appendChild(b);
+});
+const themeSeg=document.getElementById('themeSeg');
+Object.keys(THEMES).forEach(k=>{
+  const b=document.createElement('button');b.textContent=k;
+  if(k===theme)b.classList.add('on');
+  b.onclick=()=>{theme=k;[...themeSeg.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');fresh()};
+  themeSeg.appendChild(b);
+});
+document.getElementById('passes').oninput=e=>{passes=+e.target.value;fresh()};
+document.getElementById('seed').onchange=e=>{seedStr=e.target.value||'kolam';fresh()};
+document.getElementById('shuffle').onclick=()=>{
+  const words=['margazhi','thai','pongal','aavani','kartigai','chithirai','aani','aippasi'];
+  seedStr=words[Math.floor(Math.random()*words.length)]+'-'+Math.floor(Math.random()*900+100);
+  document.getElementById('seed').value=seedStr;fresh();
+};
+document.getElementById('regen').onclick=fresh;
+const at=document.getElementById('animToggle');
+at.onclick=()=>{animate=!animate;at.classList.toggle('on',animate);play()};
+at.classList.add('on');
+document.getElementById('dlPng').onclick=()=>{
+  const a=document.createElement('a');a.download='kolam-'+seedStr+'.png';a.href=stage.toDataURL('image/png');a.click();
+};
+document.getElementById('dlSvg').onclick=()=>{
+  const {path,dotPts,gap,L}=geo;const th=THEMES[theme];
+  let d='';
+  path.forEach((p,i)=>{d+=(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)+' '});
+  const dotsSvg=dotPts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${gap*0.075}" fill="${th.dot}"/>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${th.bg[0]}"/><stop offset="1" stop-color="${th.bg[1]}"/></linearGradient></defs><rect width="900" height="900" fill="url(#bg)"/>${dotsSvg}<path d="${d}" fill="none" stroke="${th.line==='rainbow'?'#e8b04b':th.line}" stroke-width="${gap*0.13*th.width}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const a=document.createElement('a');a.download='kolam-'+seedStr+'.svg';
+  a.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);a.click();
+};
+
+// gallery
+const NAMES=['brahma mudi','kambi selvam','margazhi moon','anna dai','threshing floor','temple chariot'];
+const gal=document.getElementById('gallery');
+NAMES.forEach((nm,i)=>{
+  const card=document.createElement('div');card.className='thumb';
+  const c=document.createElement('canvas');c.width=300;c.height=300;
+  const span=document.createElement('span');span.textContent=nm;
+  card.appendChild(c);card.appendChild(span);gal.appendChild(card);
+  const sd=nm+'-'+i;
+  const save={dots:dots,passes:passes,theme:theme,seed:seedStr,geo:geo};
+  const r2=rng32(hashSeed(sd));
+  // draw mini with same pipeline
+  const mini=()=> {
+    const old={dots,passes,theme,seedStr,geo};
+    dots=5;passes=18;theme=['maavu','festival','neon','ink'][i%4];seedStr=sd;
+    buildGeometry();
+    strokePath(c.getContext('2d'),null);
+    dots=old.dots;passes=old.passes;theme=old.theme;seedStr=old.seed;geo=old.geo;
+  };
+  mini();
+  card.onclick=()=>{seedStr=sd;document.getElementById('seed').value=sd;theme=['maavu','festival','neon','ink'][i%4];[...themeSeg.children].forEach((x,ix)=>x.classList.toggle('on',Object.keys(THEMES)[ix]===theme));fresh()};
+});
+// stage bg is styled per theme at render; ensure canvas paints once
+render();
+})();
+</script>
+</body>
+</html>
