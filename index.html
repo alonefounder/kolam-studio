@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
 <title>Kolam Studio — generate, learn and share sikku kolams</title>
 <meta name="description" content="Generate endless-knot kolams on a dot grid with one continuous stroke. Learn the pulli and sikku technique, download your kolam, and explore the math behind the loop.">
 <style>
@@ -339,8 +340,8 @@ NAMES.forEach((nm,i)=>{
   mini();
   card.onclick=()=>{seedStr=sd;document.getElementById('seed').value=sd;theme=['maavu','festival','neon','ink'][i%4];[...themeSeg.children].forEach((x,ix)=>x.classList.toggle('on',Object.keys(THEMES)[ix]===theme));fresh()};
 });
-// stage bg is styled per theme at render; ensure canvas paints once
-render();
+// initial paint: build geometry first, then render
+fresh();
 })();
 </script>
 </body>
