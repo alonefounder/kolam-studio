@@ -329,18 +329,15 @@ NAMES.forEach((nm,i)=>{
   const span=document.createElement('span');span.textContent=nm;
   card.appendChild(c);card.appendChild(span);gal.appendChild(card);
   const sd=nm+'-'+i;
-  const save={dots:dots,passes:passes,theme:theme,seed:seedStr,geo:geo};
-  const r2=rng32(hashSeed(sd));
-  // draw mini with same pipeline
-  const mini=()=> { try {
-    const old={dots,passes,theme,seedStr,geo};
-    dots=5;passes=18;theme=['maavu','festival','neon','ink'][i%4];seedStr=sd;
+  const miniTheme=['maavu','festival','neon','ink'][i%4];
+  try{
+    const old={dots:dots,passes:passes,theme:theme,seedStr:seedStr,geo:geo};
+    dots=5;passes=18;theme=miniTheme;seedStr=sd;
     buildGeometry();
     strokePath(c.getContext('2d'),null);
-    dots=old.dots;passes=old.passes;theme=old.theme;seedStr=old.seed;geo=old.geo;
-  };
-  mini(); } catch(err){ span.textContent='mini failed: '+err.message; }
-  card.onclick=()=>{seedStr=sd;document.getElementById('seed').value=sd;theme=['maavu','festival','neon','ink'][i%4];[...themeSeg.children].forEach((x,ix)=>x.classList.toggle('on',Object.keys(THEMES)[ix]===theme));fresh()};
+    dots=old.dots;passes=old.passes;theme=old.theme;seedStr=old.seedStr;geo=old.geo;
+  }catch(err){span.textContent=nm;}
+  card.onclick=()=>{seedStr=sd;document.getElementById('seed').value=sd;theme=miniTheme;[...themeSeg.children].forEach((x,ix)=>x.classList.toggle('on',Object.keys(THEMES)[ix]===theme));fresh()};
 });
 // initial paint: build geometry first, then render
 fresh();
