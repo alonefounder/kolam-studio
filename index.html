@@ -139,8 +139,7 @@ const EK=(a,b)=>a<b?a*4096+b:b*4096+a;
 const adj=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1;
 
 function rewire(cyc,rand,n){
-  const N=cyc.length, idx=new Map();
-  cyc.forEach((p,i)=>idx.set(K(p),i));
+  const N=cyc.length;
   const edges=new Set();
   for(let i=0;i<N;i++)edges.add(EK(K(cyc[i]),K(cyc[(i+1)%N])));
   let done=0,tries=0;
@@ -150,16 +149,10 @@ function rewire(cyc,rand,n){
     if(i===j)continue;
     const gap=(i-j+N)%N; if(gap<2||gap>N-2)continue;
     const A=cyc[i],B=cyc[(i+1)%N],C=cyc[j],D=cyc[(j+1)%N];
-    let flip=null;
-    if(adj(A,C)&&adj(B,D))flip=false;
-    else if(adj(A,D)&&adj(B,C))flip=true;
-    if(flip===null)continue;
-    const e1=flip?EK(K(A),K(D)):EK(K(A),K(C));
-    const e2=flip?EK(K(B),K(C)):EK(K(B),K(D));
+    if(!(adj(A,C)&&adj(B,D)))continue; // arc-reversal keeps one single cycle
+    const e1=EK(K(A),K(C)), e2=EK(K(B),K(D));
     if(edges.has(e1)||edges.has(e2))continue;
-    // splice: reverse segment between i+1..j (forward) or j+1..i (flipped)
-    let lo,hi;
-    if(!flip){lo=(i+1)%N;hi=j;}else{lo=(j+1)%N;hi=i;}
+    const lo=(i+1)%N, hi=j;
     const seg=[];let k=lo;
     while(true){seg.push(cyc[k]);if(k===hi)break;k=(k+1)%N;}
     seg.reverse();
