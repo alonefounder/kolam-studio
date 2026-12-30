@@ -112,6 +112,8 @@
 <script>
 (function(){
 'use strict';
+window.addEventListener('error',function(e){var m='ERR '+e.message+' line '+e.lineno;try{document.title=m;document.getElementById('meta').textContent=m}catch(_){}});
+
 const stage=document.getElementById('stage'), ctx=stage.getContext('2d');
 const THEMES={
   maavu:{bg:['#7c2f1c','#5e2214'],line:'#f7efe2',dot:'#f7efe2',glow:0,width:1.0,detail:'rice flour on wet earth'},
@@ -161,7 +163,6 @@ function rewire(cyc,rand,n){
     while(true){cyc[k]=seg[s++];if(k===hi)break;k=(k+1)%N;}
     edges.delete(EK(K(A),K(B)));edges.delete(EK(K(C),K(D)));
     edges.add(e1);edges.add(e2);
-    for(let q=lo;;q=(q+1)%N){idx.set(K(cyc[q]),q);if(q===hi)break;}
     done++;
   }
   return cyc;
